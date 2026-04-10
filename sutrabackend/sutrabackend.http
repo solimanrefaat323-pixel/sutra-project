@@ -1,0 +1,6 @@
+@sutrabackend_HostAddress = http://localhost:5294
+
+GET {{sutrabackend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
