@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using sutrabackend.Models;
-using System.Reflection.Emit;
 
 namespace sutrabackend.Data
 {
@@ -12,11 +11,18 @@ namespace sutrabackend.Data
         }
 
         public DbSet<User> Users { get; set; }
+
         public DbSet<ProfileResult> ProfileResults { get; set; }
+
+        public DbSet<Booking> Bookings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Email)
+                .IsUnique();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
 
 namespace sutrabackend.Models
 {
@@ -6,22 +6,24 @@ namespace sutrabackend.Models
     {
         public int Id { get; set; }
 
-        public int UserId { get; set; }   // ربط بالمستخدم
+        public string? Name { get; set; }
 
-        [Required]
-        public string Gender { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
 
-        public int Height { get; set; }
-        public int Weight { get; set; }
+        public decimal Height { get; set; }
+
+        public decimal Weight { get; set; }
+
         public int Age { get; set; }
 
-        public decimal BMI { get; set; }
+        public string? Gender { get; set; }
 
-        [Required]
-        public string Size { get; set; } = string.Empty;
+        public string? Hijab { get; set; }
 
-        public string? AIStyleSuggestion { get; set; }
+        public decimal? BMI { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public string? Size { get; set; }
+
+        public DateTime? CreatedAt { get; set; }
     }
 }
