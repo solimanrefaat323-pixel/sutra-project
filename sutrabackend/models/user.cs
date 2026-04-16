@@ -18,11 +18,11 @@ namespace sutrabackend.Models
 
         public string? Hijab { get; set; }
 
-        public int Age { get; set; }
+        public int? Age { get; set; }
 
-        public decimal Height { get; set; }
+        public decimal? Height { get; set; }
 
-        public decimal Weight { get; set; }
+        public decimal? Weight { get; set; }
 
         public bool IsAdmin { get; set; } = false;
 

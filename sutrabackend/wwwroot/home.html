@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sutra - Home</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="home-page">
+
+    <div class="page-overlay"></div>
+
+    <div class="page-shell">
+
+        <div class="main-navbar">
+            <div class="logo">Sutra</div>
+
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="goProfile()">ابدأ الآن</button>
+                <button class="nav-btn dark-btn" id="dashboardBtn" onclick="goDashboard()" style="display:none;">
+                    Dashboard
+                </button>
+                <button class="nav-btn logout-btn" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <section class="hero-section">
+            <h1>اكتشف أناقتك المثالية</h1>
+            <p>
+                ادخل بياناتك واحصل على المقاس المناسب مع اقتراحات ذكية للستايل،
+                واحجز بسهولة من خلال تجربة أنيقة وسريعة تناسب عالم الموضة.
+            </p>
+
+            <button class="primary-btn" onclick="goProfile()">ابدأ التجربة</button>
+        </section>
+
+        <section class="user-info-card">
+            <h3>بيانات المستخدم</h3>
+            <p><strong>الاسم:</strong> <span id="userName">-</span></p>
+            <p><strong>الإيميل:</strong> <span id="userEmail">-</span></p>
+            <p><strong>طريقة الدخول:</strong> <span id="userProvider">-</span></p>
+            <p><strong>الصلاحية:</strong> <span id="userRole">-</span></p>
+        </section>
+
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+
+        const name = params.get("name");
+        const email = params.get("email");
+        const provider = params.get("provider");
+        const token = params.get("token");
+        const isAdmin = params.get("isAdmin");
+
+        if (name) localStorage.setItem("sutraUserName", name);
+        if (email) localStorage.setItem("sutraUserEmail", email);
+        if (provider) localStorage.setItem("sutraLoginProvider", provider);
+        if (token) localStorage.setItem("sutraToken", token);
+        if (isAdmin) localStorage.setItem("sutraIsAdmin", isAdmin);
+
+        if (window.location.search) {
+            window.history.replaceState({}, document.title, "/home.html");
+        }
+
+        const currentName = localStorage.getItem("sutraUserName") || "-";
+        const currentEmail = localStorage.getItem("sutraUserEmail") || "-";
+        const currentProvider = localStorage.getItem("sutraLoginProvider") || "-";
+        const currentIsAdmin = localStorage.getItem("sutraIsAdmin") === "true";
+
+        if (currentEmail === "-") {
+            window.location.href = "/index.html";
+        }
+
+        document.getElementById("userName").textContent = currentName;
+        document.getElementById("userEmail").textContent = currentEmail;
+        document.getElementById("userProvider").textContent = currentProvider;
+        document.getElementById("userRole").textContent = currentIsAdmin ? "Admin" : "User";
+
+        if (currentIsAdmin) {
+            document.getElementById("dashboardBtn").style.display = "inline-block";
+        }
+
+        function goProfile() {
+            window.location.href = "/profile.html";
+        }
+
+        function goDashboard() {
+            if (!currentIsAdmin) {
+                alert("هذه الصفحة للأدمن فقط");
+                return;
+            }
+
+            window.location.href = "/dashboard.html";
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "/index.html";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Sutra Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <!-- CHART -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-page">
+
+    <div class="page-overlay"></div>
+
+    <div class="page-shell">
+
+        <!-- NAV -->
+        <div class="main-navbar">
+            <div class="logo">Sutra</div>
+
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="location.href='/home.html'">الرئيسية</button>
+                <button class="nav-btn logout-btn" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <div id="adminContent" class="dashboard-shell">
+
+            <!-- HEADER -->
+            <div class="dashboard-header">
+                <h1>لوحة التحكم</h1>
+            </div>
+
+            <!-- CARDS -->
+            <div class="dashboard-stats">
+
+                <div class="stat-card">
+                    <h3>المستخدمين</h3>
+                    <h2 id="usersCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>النتائج</h3>
+                    <h2 id="profilesCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>الحجوزات</h3>
+                    <h2 id="bookingsCount">0</h2>
+                </div>
+
+            </div>
+
+            <!-- GRAPH -->
+            <div class="dashboard-panel">
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <!-- LIST -->
+            <div class="dashboard-grid">
+
+                <div class="dashboard-panel">
+                    <h2>أحدث المستخدمين</h2>
+                    <div id="latestUsers"></div>
+                </div>
+
+                <div class="dashboard-panel">
+                    <h2>أحدث الحجوزات</h2>
+                    <div id="latestBookings"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const token = localStorage.getItem("sutraToken");
+
+        async function loadDashboard() {
+            const res = await fetch("/api/dashboard/summary", {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const data = await res.json();
+
+            document.getElementById("usersCount").textContent = data.usersCount;
+            document.getElementById("profilesCount").textContent = data.profilesCount;
+            document.getElementById("bookingsCount").textContent = data.bookingsCount;
+
+            // USERS
+            const usersDiv = document.getElementById("latestUsers");
+            usersDiv.innerHTML = "";
+            data.latestUsers.forEach(u => {
+                usersDiv.innerHTML += `
+                <div class="dashboard-item">
+                    ${u.name}<br>${u.email}
+                </div>`;
+            });
+
+            // BOOKINGS
+            const bookingsDiv = document.getElementById("latestBookings");
+            bookingsDiv.innerHTML = "";
+            data.latestBookings.forEach(b => {
+                bookingsDiv.innerHTML += `
+                <div class="dashboard-item">
+                    ${b.userName}<br>${b.branch}<br>${b.status}
+                </div>`;
+            });
+
+            // CHART
+            new Chart(document.getElementById("mainChart"), {
+                type: "bar",
+                data: {
+                    labels: ["Users", "Profiles", "Bookings"],
+                    datasets: [{
+                        label: "System Data",
+                        data: [data.usersCount, data.profilesCount, data.bookingsCount]
+                    }]
+                }
+            });
+        }
+
+        function logout() {
+            localStorage.clear();
+            location.href = "/index.html";
+        }
+
+        loadDashboard();
+
+    </script>
+
+</body>
+</html>

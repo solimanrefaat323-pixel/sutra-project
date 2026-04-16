@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sutra - Profile</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="profile-page">
+
+    <div class="page-overlay"></div>
+
+    <div class="page-shell">
+
+        <div class="main-navbar">
+            <div class="logo">Sutra</div>
+
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="window.location.href='/home.html'">الرئيسية</button>
+                <button class="nav-btn" id="dashboard-link-btn" style="display:none;" onclick="window.location.href='/dashboard.html'">Dashboard</button>
+                <button class="nav-btn logout-btn" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <div class="profile-layout-shell">
+
+            <!-- USER INFO -->
+            <section class="info-panel">
+                <div class="panel-header-row">
+                    <button class="nav-btn dark-btn" type="button" onclick="loadUserProfile()">تحديث البيانات</button>
+                </div>
+
+                <h2 class="section-title">بيانات المستخدم</h2>
+                <p class="section-subtitle">
+                    هذه بياناتك الحالية وآخر نتيجة محفوظة لك.
+                </p>
+
+                <div id="profile-loading" class="status-note loading-note">جاري تحميل بيانات المستخدم...</div>
+
+                <div class="info-grid">
+                    <div class="info-box">
+                        <span class="info-label">الاسم</span>
+                        <span class="info-value" id="info-name">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">البريد الإلكتروني</span>
+                        <span class="info-value" id="info-email">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">نوع الدخول</span>
+                        <span class="info-value" id="info-provider">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">الصلاحية</span>
+                        <span class="info-value" id="info-admin">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">الجنس</span>
+                        <span class="info-value" id="info-gender">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">الحجاب</span>
+                        <span class="info-value" id="info-hijab">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">العمر</span>
+                        <span class="info-value" id="info-age">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">الطول</span>
+                        <span class="info-value" id="info-height">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">الوزن</span>
+                        <span class="info-value" id="info-weight">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">آخر BMI</span>
+                        <span class="info-value" id="info-bmi">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">آخر مقاس</span>
+                        <span class="info-value" id="info-size">-</span>
+                    </div>
+
+                    <div class="info-box">
+                        <span class="info-label">تاريخ إنشاء الحساب</span>
+                        <span class="info-value" id="info-created">-</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FORM -->
+            <section class="form-panel">
+                <h2 class="section-title">احسب المقاس</h2>
+                <p class="section-subtitle">
+                    أدخل بياناتك لتحصل على BMI والمقاس والاقتراح المناسب لك.
+                </p>
+
+                <form id="size-form" class="profile-form">
+
+                    <div class="input-group">
+                        <label for="height">الطول (سم)</label>
+                        <input type="number" id="height" placeholder="مثال: 180" min="120" max="250" required />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="weight">الوزن (كجم)</label>
+                        <input type="number" id="weight" placeholder="مثال: 75" min="30" max="250" required />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="age">العمر</label>
+                        <input type="number" id="age" placeholder="مثال: 22" min="10" max="100" required />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="gender">الجنس</label>
+                        <select id="gender" required>
+                            <option value="">اختر</option>
+                            <option value="male">ذكر</option>
+                            <option value="female">أنثى</option>
+                        </select>
+                    </div>
+
+                    <div id="hijab-group" class="input-group hidden">
+                        <label for="hijab">الحجاب</label>
+                        <select id="hijab">
+                            <option value="">اختياري</option>
+                            <option value="yes">محجبة</option>
+                            <option value="no">غير محجبة</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="primary-btn full-btn">
+                        احسب المقاس والاقتراح
+                    </button>
+                </form>
+
+                <div id="result" class="result-box hidden"></div>
+
+                <div id="booking-section" class="hidden" style="margin-top: 15px;">
+                    <button type="button" class="primary-btn alt-btn full-btn" id="booking-btn">
+                        احجز الآن
+                    </button>
+                </div>
+
+                <div id="success-note" class="status-note success-note">
+                    تم تحديث بياناتك بنجاح
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("size-form");
+        const resultDiv = document.getElementById("result");
+        const genderSelect = document.getElementById("gender");
+        const hijabGroup = document.getElementById("hijab-group");
+        const hijabSelect = document.getElementById("hijab");
+        const bookingSection = document.getElementById("booking-section");
+        const bookingBtn = document.getElementById("booking-btn");
+        const successNote = document.getElementById("success-note");
+        const dashboardLinkBtn = document.getElementById("dashboard-link-btn");
+
+        const currentUserEmail = localStorage.getItem("sutraUserEmail") || "";
+        const currentUserName = localStorage.getItem("sutraUserName") || "";
+        const currentProvider =
+            localStorage.getItem("sutraLoginProvider") ||
+            localStorage.getItem("sutraProvider") ||
+            "-";
+        const currentUserIsAdmin = localStorage.getItem("sutraIsAdmin") === "true";
+
+        if (!currentUserEmail) {
+            alert("من فضلك سجل الدخول أولاً");
+            window.location.href = "/index.html";
+        }
+
+        if (currentUserIsAdmin) {
+            dashboardLinkBtn.style.display = "inline-block";
+        }
+
+        genderSelect.addEventListener("change", () => {
+            if (genderSelect.value === "female") {
+                hijabGroup.classList.remove("hidden");
+            } else {
+                hijabGroup.classList.add("hidden");
+                hijabSelect.value = "";
+            }
+        });
+
+        if (bookingBtn) {
+            bookingBtn.addEventListener("click", () => {
+                window.location.href = "/booking.html";
+            });
+        }
+
+        async function loadUserProfile() {
+            const loadingBox = document.getElementById("profile-loading");
+
+            try {
+                loadingBox.style.display = "block";
+
+                const response = await fetch("/api/profile/user-details?email=" + encodeURIComponent(currentUserEmail));
+                const data = await response.json();
+
+                loadingBox.style.display = "none";
+
+                if (!response.ok) {
+                    alert(data.error || "حدث خطأ أثناء تحميل البيانات");
+                    return;
+                }
+
+                document.getElementById("info-name").textContent = data.name || currentUserName || "-";
+                document.getElementById("info-email").textContent = data.email || currentUserEmail || "-";
+                document.getElementById("info-provider").textContent = data.loginProvider || currentProvider || "-";
+                document.getElementById("info-admin").textContent = data.isAdmin ? "Admin" : "User";
+                document.getElementById("info-gender").textContent =
+                    data.gender === "male" ? "ذكر" :
+                        data.gender === "female" ? "أنثى" : "-";
+                document.getElementById("info-hijab").textContent =
+                    data.hijab === "yes" ? "نعم" :
+                        data.hijab === "no" ? "لا" : "-";
+                document.getElementById("info-age").textContent = data.age || "-";
+                document.getElementById("info-height").textContent = data.height ? data.height + " سم" : "-";
+                document.getElementById("info-weight").textContent = data.weight ? data.weight + " كجم" : "-";
+                document.getElementById("info-bmi").textContent =
+                    data.latestBmi !== null && data.latestBmi !== undefined ? data.latestBmi : "-";
+                document.getElementById("info-size").textContent = data.latestSize || "-";
+                document.getElementById("info-created").textContent =
+                    data.createdAt ? new Date(data.createdAt).toLocaleString("ar-EG") : "-";
+
+                if (data.height) document.getElementById("height").value = data.height;
+                if (data.weight) document.getElementById("weight").value = data.weight;
+                if (data.age) document.getElementById("age").value = data.age;
+                if (data.gender) document.getElementById("gender").value = data.gender;
+
+                if (data.gender === "female") {
+                    hijabGroup.classList.remove("hidden");
+                    if (data.hijab) {
+                        hijabSelect.value = data.hijab;
+                    }
+                } else {
+                    hijabGroup.classList.add("hidden");
+                    hijabSelect.value = "";
+                }
+
+            } catch (error) {
+                loadingBox.style.display = "none";
+                console.error(error);
+                alert("خطأ في الاتصال بالـ API");
+            }
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const height = document.getElementById("height").value;
+            const weight = document.getElementById("weight").value;
+            const age = document.getElementById("age").value;
+            const gender = document.getElementById("gender").value;
+            const hijab = hijabSelect ? hijabSelect.value : "";
+
+            try {
+                const response = await fetch("/api/profile/calculate", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: currentUserName,
+                        email: currentUserEmail,
+                        height: Number(height),
+                        weight: Number(weight),
+                        age: Number(age),
+                        gender: gender,
+                        hijab: gender === "female" ? hijab : ""
+                    })
+                });
+
+                const data = await response.json();
+
+                resultDiv.classList.remove("hidden");
+
+                if (!response.ok) {
+                    resultDiv.innerHTML = `<p style="color:red;">${data.error || "حدث خطأ"}</p>`;
+                    bookingSection.classList.add("hidden");
+                    successNote.style.display = "none";
+                    return;
+                }
+
+                resultDiv.innerHTML = `
+                        <h3>النتيجة</h3>
+                        <p><strong>BMI:</strong> ${data.bmi}</p>
+                        <p><strong>المقاس:</strong> ${data.size}</p>
+                        <p><strong>الاقتراح:</strong> ${data.aiStyleSuggestion || "-"}</p>
+                        <p><strong>الرسالة:</strong> ${data.message || "-"}</p>
+                    `;
+
+                bookingSection.classList.remove("hidden");
+                successNote.style.display = "block";
+
+                loadUserProfile();
+
+            } catch (error) {
+                resultDiv.classList.remove("hidden");
+                resultDiv.innerHTML = `<p style="color:red;">خطأ في الاتصال بالـ API</p>`;
+                bookingSection.classList.add("hidden");
+                successNote.style.display = "none";
+                console.error(error);
+            }
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "/index.html";
+        }
+
+        loadUserProfile();
+    </script>
+
+</body>
+</html>

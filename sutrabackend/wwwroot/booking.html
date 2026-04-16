@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sutra - Booking</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="booking-page">
+
+    <div class="page-overlay"></div>
+
+    <div class="page-shell">
+
+        <div class="main-navbar">
+            <div class="logo">Sutra</div>
+
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="window.location.href='/home.html'">الرئيسية</button>
+                <button class="nav-btn" onclick="window.location.href='/profile.html'">رجوع</button>
+                <button class="nav-btn logout-btn" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <div class="center-wrap">
+            <div class="auth-card">
+                <h2 class="section-title">حجز موعد</h2>
+                <p class="auth-subtitle">
+                    اختر تاريخ الحجز والفرع المناسب، وسيتم إرسال الحجز إلى النظام مباشرة.
+                </p>
+
+                <form id="booking-form" class="auth-form">
+                    <div class="input-group">
+                        <label for="userName">الاسم</label>
+                        <input type="text" id="userName" placeholder="اسم المستخدم" readonly />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="userEmail">البريد الإلكتروني</label>
+                        <input type="email" id="userEmail" placeholder="البريد الإلكتروني" readonly />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bookingDate">تاريخ الحجز</label>
+                        <input type="datetime-local" id="bookingDate" required />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="branch">الفرع</label>
+                        <select id="branch" required>
+                            <option value="">اختر الفرع</option>
+                            <option value="القاهرة">القاهرة</option>
+                            <option value="الجيزة">الجيزة</option>
+                            <option value="الإسكندرية">الإسكندرية</option>
+                            <option value="المنصورة">المنصورة</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="primary-btn full-btn">
+                        تأكيد الحجز
+                    </button>
+                </form>
+
+                <div id="booking-result" class="result-box hidden"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const bookingForm = document.getElementById("booking-form");
+        const bookingResult = document.getElementById("booking-result");
+
+        const storedName = localStorage.getItem("sutraUserName") || "";
+        const storedEmail = localStorage.getItem("sutraUserEmail") || "";
+
+        document.getElementById("userName").value = storedName;
+        document.getElementById("userEmail").value = storedEmail;
+
+        if (!storedEmail) {
+            alert("يجب تسجيل الدخول أولاً");
+            window.location.href = "/index.html";
+        }
+
+        bookingForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const userName = document.getElementById("userName").value.trim();
+            const userEmail = document.getElementById("userEmail").value.trim();
+            const bookingDate = document.getElementById("bookingDate").value;
+            const branch = document.getElementById("branch").value;
+
+            if (!userEmail || !bookingDate || !branch) {
+                bookingResult.classList.remove("hidden");
+                bookingResult.innerHTML = `<p style="color:red;">من فضلك أكمل كل بيانات الحجز</p>`;
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/booking/create", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userName: userName,
+                        userEmail: userEmail,
+                        bookingDate: bookingDate,
+                        branch: branch
+                    })
+                });
+
+                const data = await response.json();
+
+                bookingResult.classList.remove("hidden");
+
+                if (!response.ok) {
+                    bookingResult.innerHTML = `<p style="color:red;">${data.error || "حدث خطأ أثناء الحجز"}</p>`;
+                    return;
+                }
+
+                bookingResult.innerHTML = `
+                        <h3>تم الحجز بنجاح ✅</h3>
+                        <p><strong>رقم الحجز:</strong> ${data.bookingId}</p>
+                        <p><strong>المرجع:</strong> ${data.partnerReference}</p>
+                        <p><strong>الرسالة:</strong> ${data.message}</p>
+                    `;
+            } catch (error) {
+                bookingResult.classList.remove("hidden");
+                bookingResult.innerHTML = `<p style="color:red;">خطأ في الاتصال بالسيرفر</p>`;
+                console.error(error);
+            }
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "/index.html";
+        }
+    </script>
+
+</body>
+</html>

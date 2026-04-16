@@ -1,13 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using sutrabackend.Data;
+using sutrabackend.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
-using sutrabackend.Data;
-using sutrabackend.Models;
 
 namespace sutrabackend.Controllers
 {
@@ -39,8 +40,17 @@ namespace sutrabackend.Controllers
         [HttpGet("google-response")]
         public async Task<IActionResult> GoogleResponse()
         {
-            var name = User.FindFirst(ClaimTypes.Name)?.Value ?? "Google User";
-            var email = User.FindFirst(ClaimTypes.Email)?.Value ?? "";
+            var authenticateResult = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            if (!authenticateResult.Succeeded || authenticateResult.Principal == null)
+            {
+                return BadRequest("Google authentication failed.");
+            }
+
+            var principal = authenticateResult.Principal;
+
+            var name = principal.FindFirst(ClaimTypes.Name)?.Value ?? "Google User";
+            var email = principal.FindFirst(ClaimTypes.Email)?.Value ?? "";
 
             if (string.IsNullOrWhiteSpace(email))
                 return BadRequest("Email not found from Google.");
@@ -89,11 +99,13 @@ namespace sutrabackend.Controllers
 
             var jwtToken = new JwtSecurityTokenHandler().WriteToken(token);
 
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
             var frontendUrl =
-                $"http://127.0.0.1:5500/home.html" +
+                $"https://localhost:7190/home.html" +
                 $"?name={Uri.EscapeDataString(name)}" +
                 $"&email={Uri.EscapeDataString(email)}" +
-                $"&provider=Google" +
+                $"&provider={Uri.EscapeDataString("Google")}" +
                 $"&token={Uri.EscapeDataString(jwtToken)}" +
                 $"&isAdmin={existingUser.IsAdmin.ToString().ToLower()}";
 
